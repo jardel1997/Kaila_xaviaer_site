@@ -247,7 +247,7 @@ const intro=$('#intro'),eixo=$('#eixo'),M=N*2;
    rodinha ou setas controlando o giro; Enter/Esc só adiantam a entrada.
    O ritmo mistura velocidade constante com rampas macias no começo e
    no fim, para girar liso, sem pausas e sem chicote. */
-const VOLTA=360/42,DURACAO=calmo?.9:5.2;
+const VOLTA=360/42,DURACAO=calmo?.6:3.2;
 let ps=0,psInicio=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15,entT=calmo?1:0,sentido=1,ultPs=NaN,ultEnt=NaN,inicioIntro=performance.now();/* sentido 1 = direita (primeira entrada); -1 = esquerda (ao reabrir voltando ao topo) */
 const cards=Array.from({length:M},(_,i)=>{const d=document.createElement('div');d.className='c';d.innerHTML=imgFoto(F[i%N][0],'');eixo.append(d);return d});
 const medir=()=>{IW=Math.min(innerWidth*.40,alturaTela*.20,240);eixo.style.setProperty('--w',IW+'px');eixo.style.transform='translateZ('+(-IW*1.45)+'px)';ultPs=NaN};
@@ -260,12 +260,12 @@ function entrar(){if(saindo||!aberto)return;saindo=true;
  let voo=null;
  const fim=()=>{intro.hidden=true;aberto=saindo=armado=false;$('#site').inert=false;document.body.style.overflow='';topoJa();
   $('.logo').focus({preventScroll:true});
-  if(voo)voo.animate([{opacity:1},{opacity:0,transform:'scale(.9)'}],{duration:600,fill:'forwards'}).onfinish=()=>voo.remove()};
+  if(voo)voo.animate([{opacity:1},{opacity:0,transform:'scale(.9)'}],{duration:450,fill:'forwards'}).onfinish=()=>voo.remove()};
  if(calmo)return fim();
  voo=new Image();voo.src=FOTOS[a][0];voo.alt='';voo.setAttribute('aria-hidden','true');
  voo.style.cssText='position:fixed;z-index:30;object-fit:cover;object-position:50% 20%;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px;pointer-events:none';
  document.body.append(voo);
- voo.animate([{},{left:0,top:0,width:'100%',height:'100%'}],{duration:1000,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=fim}
+ voo.animate([{},{left:0,top:0,width:'100%',height:'100%'}],{duration:700,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'}).onfinish=fim}
 intro.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Enter')entrar()});
 /* Reabre a abertura: pelo botão do rodapé ou ao voltar ao topo depois de
    ter descido pela página. Só rearma após rolar bem para baixo, para não
@@ -278,14 +278,14 @@ addEventListener('scroll',()=>{if(aberto||saindo)return;
  else if(armado&&scrollY<=40)abrirIntro()},{passive:true});
 /* Um relógio só, por tempo decorrido: mesma velocidade em tela de 60Hz ou
    120Hz e nenhum salto quando um quadro atrasa. Junto com a volta, a
-   abertura desenrola os 360° de entrada em 2,1s com ease-in-out. */
+   abertura desenrola os 360° de entrada em 1,6s com ease-in-out. */
 let relogio=performance.now();
 function quadro(agora){requestAnimationFrame(quadro);
  const dt=Math.min(.05,Math.max(0,(agora-relogio)/1000));relogio=agora;
  if(!aberto||saindo)return;
  const t=clamp((agora-inicioIntro)/1000/DURACAO);
  ps=psInicio+sentido*VOLTA*(.65*t+.35*t*t*(3-2*t));
- if(entT<1){entT=Math.min(1,entT+dt/2.1);
+ if(entT<1){entT=Math.min(1,entT+dt/1.6);
   const e=entT<.5?4*entT*entT*entT:1-Math.pow(-2*entT+2,3)/2;ent=.15+.85*e}
  if(ps!==ultPs||ent!==ultEnt){ultPs=ps;ultEnt=ent;const R=IW*1.45;
   cards.forEach((c,i)=>{const d=((i-ps)%M+M*1.5)%M-M/2,ad=Math.abs(d),op=clamp((M/2-ad)/2.5),vis=op>0;
