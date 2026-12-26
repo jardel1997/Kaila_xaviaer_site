@@ -162,7 +162,7 @@ dialog img{width:min(92vw,460px);height:calc(var(--app-h)*.72);border-radius:14p
  .dupla .rev{border-radius:16px}
 }
 </style></head><body>
-<div id="intro" role="dialog" aria-modal="true" tabindex="0" aria-label="Abertura do site de Keila Xavier. Toque numa foto ou pressione Enter para entrar.">
+<div id="intro" role="dialog" aria-modal="true" tabindex="0" aria-label="Abertura do site de Keila Xavier. O cacho de fotos gira uma volta completa e entra no site sozinho; toque numa foto ou pressione Enter para entrar antes.">
 <div id="palco" aria-hidden="true"><div id="eixo"></div></div>
 <h1>Keila Xavier</h1>
 <div class="ctl"><p class="mono dica">Arraste para girar o cacho · Toque para entrar</p></div></div>
@@ -245,11 +245,16 @@ $('dialog').addEventListener('close',()=>{if(ultimoFoco)ultimoFoco.focus()});
 chips($('#filtro'),['Todos','Ruivos','Coloração','Cortes'],t=>{const g={Ruivos:'r','Coloração':'c',Cortes:'t'}[t];$$('.gal button').forEach(b=>{b.hidden=!!g&&b.dataset.g!==g;if(!b.hidden)b.querySelector('img').classList.add('on')})});
 /* ---- abertura: cacho 3D ---- */
 const intro=$('#intro'),eixo=$('#eixo'),palco=$('#palco'),M=N*2;
-/* Giro contínuo, sem pausas: a posição anda por tempo (não por quadro) e a
-   velocidade nunca zera — ela relaxa devagar até a velocidade de cruzeiro
-   (base), no mesmo sentido do último empurrão do dedo, do mouse ou da tecla.
+/* Uma volta só, lisa e sem pausas: o cacho gira na velocidade de cruzeiro
+   até todas as fotos passarem pela frente (VOLTA passos, pouco mais de
+   5s) e aí entra no site sozinho — ninguém fica preso na abertura.
+   Arrastar, rodinha e setas empurram o giro e podem adiantar a volta;
+   ao soltar, a velocidade relaxa de volta ao cruzeiro no sentido do
+   último empurrão. Se algo segurar a volta (arrastar para lá e para cá,
+   quadro lento), o limite de tempo garante a entrada do mesmo jeito.
    vel/base em passos por segundo; alvo é para onde o arrastar está levando. */
-let ps=0,alvoGiro=0,vel=calmo?0:.48,base=vel,arr=false,pid=null,px=0,py=0,ix=0,iy=0,giro=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15,entT=calmo?1:0,sentido=1,ultPs=NaN,ultEnt=NaN;/* sentido 1 = direita (primeira entrada); -1 = esquerda (ao reabrir voltando ao topo) */
+const CRUZEIRO=1.5,VOLTA=N-1,LIMITE=8;
+let ps=0,alvoGiro=0,vel=calmo?0:CRUZEIRO,base=vel,arr=false,pid=null,px=0,py=0,ix=0,iy=0,giro=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15,entT=calmo?1:0,sentido=1,ultPs=NaN,ultEnt=NaN,inicioIntro=performance.now();/* sentido 1 = direita (primeira entrada); -1 = esquerda (ao reabrir voltando ao topo) */
 const cards=Array.from({length:M},(_,i)=>{const d=document.createElement('div');d.className='c';d.innerHTML=imgFoto(F[i%N][0],'');eixo.append(d);return d});
 const medir=()=>{IW=Math.min(innerWidth*.40,alturaTela*.20,240);eixo.style.setProperty('--w',IW+'px');eixo.style.transform='translateZ('+(-IW*1.45)+'px)';ultPs=NaN};
 medir();
@@ -277,7 +282,7 @@ palco.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;
  for(const ev of lista){alvoGiro+=(px-ev.clientX)/130+(py-ev.clientY)/110;px=ev.clientX;py=ev.clientY}});
 const soltar=e=>{if(e.pointerId!==pid)return;pid=null;arr=false;
  if(e.type==='pointerup'&&Math.hypot(e.clientX-ix,e.clientY-iy)<8)return entrar();
- vel=clamp(vel,-7,7);if(!calmo&&Math.abs(vel)>.6)base=.48*Math.sign(vel)};
+ vel=clamp(vel,-7,7);if(!calmo&&Math.abs(vel)>.6)base=CRUZEIRO*Math.sign(vel)};
 palco.addEventListener('pointerup',soltar);palco.addEventListener('pointercancel',soltar);
 /* Scroll do mouse/trackpad vira impulso de velocidade (com deltaMode
    normalizado): cada clique da rodinha acelera e o giro desliza de volta
@@ -285,16 +290,16 @@ palco.addEventListener('pointerup',soltar);palco.addEventListener('pointercancel
 intro.addEventListener('wheel',e=>{if(!aberto||saindo||arr||e.ctrlKey)return;
  const u=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;
  vel=clamp(vel+(e.deltaY+e.deltaX)*u/110,-6,6);
- if(!calmo&&Math.abs(vel)>.6)base=.48*Math.sign(vel)},{passive:true});
+ if(!calmo&&Math.abs(vel)>.6)base=CRUZEIRO*Math.sign(vel)},{passive:true});
 intro.addEventListener('keydown',e=>{
  if(e.key==='Escape'||e.key==='Enter')entrar();
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const s=e.key==='ArrowRight'?1:-1;
-  if(calmo)mover(s);else{vel=clamp(vel+s*1.15,-6,6);base=.48*s}
+  if(calmo)mover(s);else{vel=clamp(vel+s*CRUZEIRO,-6,6);base=CRUZEIRO*s}
   e.preventDefault()}});
 /* Reabre a abertura: pelo botão do rodapé ou ao voltar ao topo depois de
    ter descido pela página. Só rearma após rolar bem para baixo, para não
    reabrir sozinha logo ao entrar (a entrada já deixa a página no topo). */
-function abrirIntro(){if(aberto||saindo)return;intro.hidden=false;aberto=true;giro=0;sentido=-1;base=vel=calmo?0:-.48;alvoGiro=ps;arr=false;pid=null;armado=false;entT=calmo?1:0;ent=calmo?1:.15;ultPs=NaN;$('#site').inert=true;document.body.style.overflow='hidden';intro.focus({preventScroll:true})}
+function abrirIntro(){if(aberto||saindo)return;intro.hidden=false;aberto=true;giro=0;sentido=-1;base=vel=calmo?0:-CRUZEIRO;inicioIntro=performance.now();alvoGiro=ps;arr=false;pid=null;armado=false;entT=calmo?1:0;ent=calmo?1:.15;ultPs=NaN;$('#site').inert=true;document.body.style.overflow='hidden';intro.focus({preventScroll:true})}
 $('#denovo').onclick=abrirIntro;
 addEventListener('scroll',()=>{if(aberto||saindo)return;
  if(scrollY>Math.max(600,innerHeight*.85))armado=true;
@@ -307,8 +312,10 @@ let relogio=performance.now();
 function quadro(agora){requestAnimationFrame(quadro);
  const dt=Math.min(.05,Math.max(0,(agora-relogio)/1000));relogio=agora;
  if(!aberto||saindo)return;
+ const fimVolta=giro>=VOLTA||(!calmo&&(agora-inicioIntro)/1000>=LIMITE);
  if(arr){const d=(alvoGiro-ps)*(1-Math.exp(-dt/.045));mover(d);
   if(dt>0)vel+=(d/dt-vel)*(1-Math.exp(-dt/.08))}
+ else if(fimVolta){vel+=(0-vel)*(1-Math.exp(-dt/.35));mover(vel*dt)}/* volta completa: freia macio para entrar sem corte */
  else{vel+=(base-vel)*(1-Math.exp(-dt/.9));mover(vel*dt)}
  if(entT<1){entT=Math.min(1,entT+dt/2.1);
   const e=entT<.5?4*entT*entT*entT:1-Math.pow(-2*entT+2,3)/2;ent=.15+.85*e}
@@ -319,9 +326,11 @@ function quadro(agora){requestAnimationFrame(quadro);
    c.style.transform='translateY('+(d*IW*.30*ent).toFixed(1)+'px) rotateY('+(d*42+(1-ent)*360*sentido).toFixed(2)+'deg) translateZ('+(R*ent+Math.max(0,1-ad)*IW*.25).toFixed(1)+'px)';
    const opR=Math.round(op*100)/100;if(c._op!==opR){c._op=opR;c.style.opacity=opR}
    const sh=Math.round(Math.min(.45,ad*.12)*50)/50;if(c._sh!==sh){c._sh=sh;c.style.setProperty('--sh',sh)}})}
- /* completou a volta: entra quando o giro já assentou perto do cruzeiro,
-    para um empurrão forte terminar de rodar macio em vez de cortar no meio */
- if(giro>=N&&!arr&&Math.abs(vel)<=1.35)entrar()}
+ /* completou a volta (ou bateu o limite de tempo): assim que a freada
+    traz o giro de volta à velocidade de cruzeiro, entra no site — um
+    empurrão forte termina de rodar macio em vez de cortar no meio, e
+    ninguém fica preso girando na abertura */
+ if(fimVolta&&!arr&&Math.abs(vel)<=CRUZEIRO)entrar()}
 requestAnimationFrame(quadro);
 /* ---- capa: troca de tom ---- */
 const tc=$('.tons');
