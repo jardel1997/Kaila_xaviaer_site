@@ -122,6 +122,15 @@ details p{padding-bottom:14px}
 /* revelação em arco ao rolar */
 .rev{clip-path:inset(10% 6% round 140px);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
 .rev.on{clip-path:inset(0 round 16px);border-radius:220px 220px 16px 16px}
+/* galeria: revelação forte e rápida — a foto nasce pequena dentro do arco,
+   cresce até preencher o quadro, um brilho acobreado varre por cima e a
+   legenda sobe; o atraso --d de cada foto cria a cascata */
+.gal img.rev{clip-path:inset(18% 13% round 260px);opacity:.2;transform:scale(1.24) translateY(30px);filter:saturate(1.5) contrast(1.1);transition:clip-path .7s cubic-bezier(.16,1,.3,1) var(--d,0s),transform .7s cubic-bezier(.16,1,.3,1) var(--d,0s),opacity .4s ease var(--d,0s),filter .7s ease var(--d,0s)}
+.gal img.rev.on{clip-path:inset(0 round 16px);opacity:1;transform:scale(1) translateY(0);filter:none}
+.gal button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 32%,rgba(224,154,104,.45) 50%,transparent 68%);transform:translateX(-130%);transition:transform .85s cubic-bezier(.16,1,.3,1) calc(var(--d,0s) + .12s)}
+.gal button:has(img.on):after{transform:translateX(130%)}
+.gal span{opacity:0;transform:translateY(16px);transition:opacity .45s ease calc(var(--d,0s) + .22s),transform .55s cubic-bezier(.16,1,.3,1) calc(var(--d,0s) + .22s)}
+.gal button:has(img.on) span{opacity:1;transform:none}
 /* agendamento */
 fieldset{border:0;min-width:0}
 legend{margin-bottom:12px}
@@ -185,6 +194,9 @@ dialog img{width:min(92vw,460px);height:calc(var(--app-h)*.72);border-radius:14p
  *,*:before,*:after{transition:none!important;animation:none!important}
  .rev{clip-path:none;border-radius:220px 220px 16px 16px}
  .dupla .rev{border-radius:16px}
+ .gal img.rev{opacity:1;transform:none;filter:none}
+ .gal span{opacity:1;transform:none}
+ .gal button:after{display:none}
 }
 </style></head><body>
 <div id="intro" role="dialog" aria-modal="true" tabindex="0" aria-label="Abertura do site de Keila Xavier. O cacho de fotos gira 360 graus sozinho e entra no site; pressione Enter para entrar antes.">
@@ -261,7 +273,7 @@ $('#quero').onclick=()=>{escolher('#serv','Ruivo personalizado');escolher('#cor'
 $$('[data-serv]').forEach(a=>a.onclick=()=>escolher('#serv',a.dataset.serv));
 /* ---- galeria ---- */
 let ultimoFoco=null;
-F.forEach(([a,t,g])=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.setAttribute('aria-label','Ampliar: '+t);
+F.forEach(([a,t,g],i)=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.style.setProperty('--d',(i%4)*.09+'s');b.setAttribute('aria-label','Ampliar: '+t);
  b.innerHTML=imgFoto(a,'')+'<span>'+t+'</span>';
  b.onclick=()=>{ultimoFoco=b;const gr=$('#grande');gr.src=FOTOS[a][0];gr.alt=FOTOS[a][1];$('dialog').showModal()};
  $('.gal').append(b)});
@@ -353,9 +365,9 @@ mini.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){alvo++;e.preventDef
   const br=Math.round(Math.max(.45,1-Math.abs(d)*.25)*20)/20;
   if(c._br!==br){c._br=br;c.style.filter='brightness('+br+')'}
   c.style.opacity=op})})();
-/* ---- revelação em arco: uma vez por foto, quando 20% aparece ---- */
+/* ---- revelação em arco: uma vez por foto, quando ela já entrou na tela ---- */
 $$('.gal img').forEach(i=>i.classList.add('rev'));
-const olho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const a=e.target;(a.matches('img')?a:a.querySelector('img')).classList.add('on');olho.unobserve(a)}}),{threshold:.05,rootMargin:'0px 0px 10% 0px'});
+const olho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const a=e.target;(a.matches('img')?a:a.querySelector('img')).classList.add('on');olho.unobserve(a)}}),{threshold:.22,rootMargin:'0px 0px -6% 0px'});
 /* na galeria e no tom observa a moldura, que não é recortada */
 $$('.rev').forEach(i=>olho.observe(i.closest('.gal button, .tom figure')||i));
 </script></body></html>
