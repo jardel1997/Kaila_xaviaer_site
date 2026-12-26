@@ -298,7 +298,7 @@ const intro=$('#intro'),eixo=$('#eixo'),M=N*2;
    rodinha ou setas controlando o giro; Enter/Esc só adiantam a entrada.
    O ritmo mistura velocidade constante com rampas macias no começo e
    no fim, para girar liso, sem pausas e sem chicote. */
-const VOLTA=360/42,DURACAO=calmo?.6:3.2;
+const VOLTA=360/42,DURACAO=calmo?.6:2.7;
 let ps=0,psInicio=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15,entT=calmo?1:0,sentido=1,ultPs=NaN,ultEnt=NaN,inicioIntro=performance.now();/* sentido 1 = direita (primeira entrada); -1 = esquerda (ao reabrir voltando ao topo) */
 const cards=Array.from({length:M},(_,i)=>{const d=document.createElement('div');d.className='c';d.innerHTML=imgFoto(F[i%N][0],'');eixo.append(d);return d});
 const medir=()=>{IW=Math.min(innerWidth*.40,alturaTela*.20,240);eixo.style.setProperty('--w',IW+'px');eixo.style.transform='translateZ('+(-IW*1.45)+'px)';ultPs=NaN};
