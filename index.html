@@ -89,12 +89,15 @@ section.hero{padding:0 0 40px}
    canto pouco arredondado e faixa escura de legenda com setinha
    embaixo — mas sem recortar a foto: o card é mais alto (3/4, perto
    do formato vertical das fotos) e a foto aparece inteira, com um
-   respiro de moldura escura acobreada em volta, em vez de preencher
-   o quadro à força e cortar cabelo e rosto */
+   respiro de moldura em volta, em vez de preencher o quadro à força
+   e cortar cabelo e rosto. A moldura segue o formato de espelho da
+   foto (arco no topo) e tem a mesma cor cobre da borda do card —
+   personalizada, nada de fundo escuro nos cantos */
 .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.gal button{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:8px;text-align:left;padding:0;border:1px solid var(--line);background:radial-gradient(circle at 50% 38%,#3a2113,#1d120d 72%)}
+.gal button{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:999px 999px 14px 14px;text-align:left;padding:0;border:1px solid #e09a68;background:linear-gradient(165deg,#e09a68,#b8693d 48%,#96502a);box-shadow:inset 0 0 0 1px rgba(246,239,232,.25),0 12px 28px rgba(0,0,0,.35)}
 .gal [hidden]{display:none}
-.gal img{position:absolute;inset:0;object-fit:contain;object-position:50% 50%;padding:8px}
+.gal img{position:absolute;inset:0;object-fit:contain;object-position:50% 50%;padding:7px}
+.gal img.rev,.gal img.rev.on{border-radius:999px 999px 10px 10px}
 .gal span{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font:500 13px/1.3 Manrope,sans-serif;color:#fff;background:#120d0bd9}
 .gal span:after{content:"↗";flex:none}
 /* serviços */
