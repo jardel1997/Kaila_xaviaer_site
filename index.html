@@ -92,8 +92,7 @@ section.hero{padding:0 0 40px}
 .gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gal button{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:999px 999px 14px 14px;text-align:left;padding:0;background:#120d0b;box-shadow:0 12px 28px rgba(0,0,0,.35)}
 .gal [hidden]{display:none}
-.gal img{position:absolute;inset:0;object-fit:cover;object-position:50% 18%}
-.gal img.rev,.gal img.rev.on{border-radius:999px 999px 10px 10px}
+.gal img{position:absolute;inset:0;aspect-ratio:3/4;object-fit:cover;object-position:50% 18%}
 .gal span{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font:500 13px/1.3 Manrope,sans-serif;color:#fff;background:#120d0bd9}
 .gal span:after{content:"↗";flex:none}
 /* serviços */
@@ -128,19 +127,17 @@ summary::-webkit-details-marker{display:none}
 summary:after{content:"+";color:#a8481f;flex:none}
 details[open] summary:after{content:"−"}
 details p{padding-bottom:14px}
-/* revelação em arco ao rolar */
-.rev{clip-path:inset(10% 6% round 140px);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
+/* revelação em arco ao rolar (scroll reveal com clip-path): cada foto
+   começa fechada numa máscara arredondada estreita no centro e, quando
+   20% dela entra na tela, a máscara se abre em 1,2s até o topo em arco
+   com os cantos inferiores levemente arredondados. Anima uma única vez
+   por foto e sem mudar largura, altura ou margem — só a máscara se move.
+   Vale para a galeria, a foto do tom e a dupla de fotos do "sobre"
+   (na dupla, o final é sem arco: cantos de 16px, regra .dupla acima). */
+.rev{clip-path:inset(30% 20% round 200px);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
 .rev.on{clip-path:inset(0 round 16px);border-radius:220px 220px 16px 16px}
-/* galeria: revelação lenta e macia para a pessoa sentir a animação,
-   mas sem máscara oval recortando a foto — ela já nasce retangular e
-   inteira dentro da moldura, só um pouco menor e transparente, e
-   assenta devagar no quadro; um brilho acobreado suave varre por
-   cima e a legenda sobe em seguida; o atraso --d cria a cascata */
-.gal img.rev{clip-path:inset(4% 4% round 16px);opacity:.55;transform:scale(1.03) translateY(10px);transition:clip-path 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),transform 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),opacity 1.1s ease var(--d,0s)}
-.gal img.rev.on{clip-path:inset(0 round 8px);opacity:1;transform:scale(1) translateY(0)}
-.gal button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(224,154,104,.3) 50%,transparent 65%);transform:translateX(-130%);transition:transform 1.6s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .3s)}
-.gal button:has(img.on):after{transform:translateX(130%)}
-.gal span{opacity:0;transform:translateY(14px);transition:opacity .8s ease calc(var(--d,0s) + .45s),transform .9s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .45s)}
+/* na galeria, a legenda sobe enquanto a máscara da foto se abre */
+.gal span{opacity:0;transform:translateY(14px);transition:opacity .8s ease .45s,transform .9s cubic-bezier(.33,1,.68,1) .45s}
 .gal button:has(img.on) span{opacity:1;transform:none}
 /* agendamento */
 fieldset{border:0;min-width:0}
@@ -190,7 +187,6 @@ dialog img{width:min(92vw,460px);height:calc(var(--app-h)*.72);border-radius:14p
  section:has(>.tom){padding:44px 14px}
  .tom{grid-template-columns:42% minmax(0,1fr);gap:14px;align-items:center}
  .tom figure{border-radius:120px 120px 14px 14px}
- .tom .rev.on{border-radius:120px 120px 14px 14px}
  .tom .mono{font-size:11px}
  .tom h2{font-size:clamp(2rem,9vw,3.4rem);margin-bottom:14px}
  .tom h2 em{display:block}
@@ -203,11 +199,10 @@ dialog img{width:min(92vw,460px);height:calc(var(--app-h)*.72);border-radius:14p
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{transition:none!important;animation:none!important}
+ /* movimento reduzido: fotos já reveladas, sem transição */
  .rev{clip-path:none;border-radius:220px 220px 16px 16px}
  .dupla .rev{border-radius:16px}
- .gal img.rev{opacity:1;transform:none;filter:none}
  .gal span{opacity:1;transform:none}
- .gal button:after{display:none}
 }
 </style></head><body>
 <div id="intro" role="dialog" aria-modal="true" tabindex="0" aria-label="Abertura do site de Keila Xavier. O cacho de fotos gira 360 graus sozinho e entra no site; pressione Enter para entrar antes.">
@@ -284,7 +279,7 @@ $('#quero').onclick=()=>{escolher('#serv','Ruivo personalizado');escolher('#cor'
 $$('[data-serv]').forEach(a=>a.onclick=()=>escolher('#serv',a.dataset.serv));
 /* ---- galeria ---- */
 let ultimoFoco=null;
-F.forEach(([a,t,g],i)=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.style.setProperty('--d',(i%4)*.18+'s');b.setAttribute('aria-label','Ampliar: '+t);
+F.forEach(([a,t,g])=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;b.setAttribute('aria-label','Ampliar: '+t);
  b.innerHTML=imgFoto(a,'')+'<span>'+t+'</span>';
  b.onclick=()=>{ultimoFoco=b;const gr=$('#grande');gr.src=FOTOS[a][0];gr.alt=FOTOS[a][1];$('dialog').showModal()};
  $('.gal').append(b)});
@@ -391,9 +386,11 @@ desenhaMini();
  if(meT<1){meT=Math.min(1,meT+dt/1.6);
   const e=meT<.5?4*meT*meT*meT:1-Math.pow(-2*meT+2,3)/2;me=.15+.85*e}
  desenhaMini()})(performance.now());
-/* ---- revelação em arco: uma vez por foto, quando ela já entrou na tela ---- */
+/* ---- revelação em arco ao rolar: quando 20% da foto entra na tela,
+   adiciona "on" (a máscara clip-path se abre em 1,2s no CSS) e para de
+   observar, então cada foto anima uma única vez ---- */
 $$('.gal img').forEach(i=>i.classList.add('rev'));
-const olho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const a=e.target;(a.matches('img')?a:a.querySelector('img')).classList.add('on');olho.unobserve(a)}}),{threshold:.22,rootMargin:'0px 0px -6% 0px'});
-/* na galeria e no tom observa a moldura, que não é recortada */
+const olho=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const a=e.target;(a.matches('img')?a:a.querySelector('img')).classList.add('on');olho.unobserve(a)}}),{threshold:.2});
+/* na galeria e no tom observa a moldura (mesmo tamanho da foto), que não é recortada pela máscara */
 $$('.rev').forEach(i=>olho.observe(i.closest('.gal button, .tom figure')||i));
 </script></body></html>
