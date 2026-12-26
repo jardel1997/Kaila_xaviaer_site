@@ -85,16 +85,16 @@ section.hero{padding:0 0 40px}
 .tom h3{font-size:3rem;font-style:italic;margin-bottom:8px;min-height:1em}
 #tomtxt{min-height:3.2em}
 .tom .btn{margin-top:18px}
-/* galeria: enquadramento igual ao site original — foto quadrada, duas
-   por linha, canto pouco arredondado e faixa escura de legenda com
-   setinha embaixo; o corte de cada foto segue o do original, com o
-   rosto e o cabelo preenchendo o quadro */
-.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.gal button{position:relative;overflow:hidden;aspect-ratio:1;border-radius:8px;text-align:left;padding:0}
+/* galeria: mesmo estilo de card do site original — duas por linha,
+   canto pouco arredondado e faixa escura de legenda com setinha
+   embaixo — mas sem recortar a foto: o card é mais alto (3/4, perto
+   do formato vertical das fotos) e a foto aparece inteira, com um
+   respiro de moldura escura acobreada em volta, em vez de preencher
+   o quadro à força e cortar cabelo e rosto */
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gal button{position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:8px;text-align:left;padding:0;border:1px solid var(--line);background:radial-gradient(circle at 50% 38%,#3a2113,#1d120d 72%)}
 .gal [hidden]{display:none}
-.gal img{position:absolute;inset:0;object-position:50% 18%}
-.gal button:nth-child(2) img,.gal button:nth-child(4) img{object-position:50% 2%}
-.gal button:nth-child(5) img{object-position:50% 38%}
+.gal img{position:absolute;inset:0;object-fit:contain;object-position:50% 50%;padding:8px}
 .gal span{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;font:500 13px/1.3 Manrope,sans-serif;color:#fff;background:#120d0bd9}
 .gal span:after{content:"↗";flex:none}
 /* serviços */
@@ -131,15 +131,16 @@ details p{padding-bottom:14px}
 /* revelação em arco ao rolar */
 .rev{clip-path:inset(10% 6% round 140px);transition:clip-path 1.2s cubic-bezier(.7,0,.2,1)}
 .rev.on{clip-path:inset(0 round 16px);border-radius:220px 220px 16px 16px}
-/* galeria: a mesma revelação em arco, mas lenta e macia para a pessoa
-   sentir a animação — o arco abre devagar enquanto a foto assenta no
-   quadro, um brilho acobreado suave varre por cima e a legenda sobe no
-   fim; o atraso --d de cada foto cria a cascata */
-.gal img.rev{clip-path:inset(14% 10% round 260px);opacity:.45;transform:scale(1.1) translateY(14px);transition:clip-path 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),transform 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),opacity 1.1s ease var(--d,0s)}
+/* galeria: revelação lenta e macia para a pessoa sentir a animação,
+   mas sem máscara oval recortando a foto — ela já nasce retangular e
+   inteira dentro da moldura, só um pouco menor e transparente, e
+   assenta devagar no quadro; um brilho acobreado suave varre por
+   cima e a legenda sobe em seguida; o atraso --d cria a cascata */
+.gal img.rev{clip-path:inset(4% 4% round 16px);opacity:.55;transform:scale(1.03) translateY(10px);transition:clip-path 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),transform 1.6s cubic-bezier(.33,1,.68,1) var(--d,0s),opacity 1.1s ease var(--d,0s)}
 .gal img.rev.on{clip-path:inset(0 round 8px);opacity:1;transform:scale(1) translateY(0)}
-.gal button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(224,154,104,.3) 50%,transparent 65%);transform:translateX(-130%);transition:transform 1.6s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .5s)}
+.gal button:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(224,154,104,.3) 50%,transparent 65%);transform:translateX(-130%);transition:transform 1.6s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .3s)}
 .gal button:has(img.on):after{transform:translateX(130%)}
-.gal span{opacity:0;transform:translateY(14px);transition:opacity .8s ease calc(var(--d,0s) + .85s),transform .9s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .85s)}
+.gal span{opacity:0;transform:translateY(14px);transition:opacity .8s ease calc(var(--d,0s) + .45s),transform .9s cubic-bezier(.33,1,.68,1) calc(var(--d,0s) + .45s)}
 .gal button:has(img.on) span{opacity:1;transform:none}
 /* agendamento */
 fieldset{border:0;min-width:0}
