@@ -241,7 +241,7 @@ $('dialog').addEventListener('close',()=>{if(ultimoFoco)ultimoFoco.focus()});
 chips($('#filtro'),['Todos','Ruivos','Coloração','Cortes'],t=>{const g={Ruivos:'r','Coloração':'c',Cortes:'t'}[t];$$('.gal button').forEach(b=>{b.hidden=!!g&&b.dataset.g!==g;if(!b.hidden)b.querySelector('img').classList.add('on')})});
 /* ---- abertura: cacho 3D ---- */
 const intro=$('#intro'),eixo=$('#eixo'),palco=$('#palco'),M=N*2;
-let ps=0,vel=0,arr=false,py=0,px=0,giro=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15;
+let ps=0,vel=0,arr=false,py=0,px=0,giro=0,aberto=true,saindo=false,armado=false,IW,ent=calmo?1:.15,sentido=1;/* 1 = direita (primeira entrada); -1 = esquerda (ao reabrir voltando ao topo) */
 const cards=Array.from({length:M},(_,i)=>{const d=document.createElement('div');d.className='c';d.innerHTML=imgFoto(F[i%N][0],'');eixo.append(d);return d});
 const medir=()=>{IW=Math.min(innerWidth*.40,alturaTela*.20,240);eixo.style.setProperty('--w',IW+'px')};
 medir();
@@ -274,17 +274,17 @@ intro.addEventListener('keydown',e=>{
 /* Reabre a abertura: pelo botão do rodapé ou ao voltar ao topo depois de
    ter descido pela página. Só rearma após rolar bem para baixo, para não
    reabrir sozinha logo ao entrar (a entrada já deixa a página no topo). */
-function abrirIntro(){if(aberto||saindo)return;intro.hidden=false;aberto=true;giro=0;vel=0;arr=false;armado=false;ent=calmo?1:.15;$('#site').inert=true;document.body.style.overflow='hidden';intro.focus({preventScroll:true})}
+function abrirIntro(){if(aberto||saindo)return;intro.hidden=false;aberto=true;giro=0;vel=0;arr=false;armado=false;sentido=-1;ent=calmo?1:.15;$('#site').inert=true;document.body.style.overflow='hidden';intro.focus({preventScroll:true})}
 $('#denovo').onclick=abrirIntro;
 addEventListener('scroll',()=>{if(aberto||saindo)return;
  if(scrollY>Math.max(600,innerHeight*.85))armado=true;
  else if(armado&&scrollY<=40)abrirIntro()},{passive:true});
 (function quadro(){requestAnimationFrame(quadro);if(!aberto||saindo)return;
- if(!arr){mover(vel+(calmo?0:.008));vel*=.93}
+ if(!arr){mover(vel+(calmo?0:.008*sentido));vel*=.93}
  ent+=(1-ent)*.06;const R=IW*1.45;eixo.style.transform='translateZ('+(-R)+'px)';
  cards.forEach((c,i)=>{const d=((i-ps)%M+M*1.5)%M-M/2,op=clamp((M/2-Math.abs(d))/2.5);
   c.style.visibility=op<=0?'hidden':'visible';if(op<=0)return;
-  c.style.transform='translateY('+(d*IW*.30*ent)+'px) rotateY('+(d*42+(1-ent)*360)+'deg) translateZ('+(R*ent+Math.max(0,1-Math.abs(d))*IW*.25)+'px)';
+  c.style.transform='translateY('+(d*IW*.30*ent)+'px) rotateY('+(d*42+(1-ent)*360*sentido)+'deg) translateZ('+(R*ent+Math.max(0,1-Math.abs(d))*IW*.25)+'px)';
   const br=Math.round(Math.max(.55,1-Math.abs(d)*.12)*20)/20;
   if(c._br!==br){c._br=br;c.style.filter='brightness('+br+')'}
   c.style.opacity=op});
