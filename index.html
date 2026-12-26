@@ -148,10 +148,38 @@ dialog img{width:min(92vw,460px);height:calc(var(--app-h)*.72);border-radius:14p
 @media(max-width:799px){
  nav{position:fixed;z-index:10;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));justify-content:space-around;gap:0;padding:4px;border-radius:99px;background:#1d1512f2;border:1px solid var(--line)}
  nav a{padding:0 10px}
+ /* Só estas duas partes seguem o arranjo de computador no celular,
+    como no print de referência: capa dividida ao meio (texto e botões
+    à esquerda, foto à direita) e "Qual é o seu ruivo?" com a foto em
+    arco à esquerda e as escolhas à direita. O resto continua mobile. */
+ section.hero{padding:0}
+ .hero .w{grid-template-columns:repeat(2,minmax(0,1fr));gap:0}
+ .carta{order:2;height:min(560px,calc(var(--app-h)*.66));min-height:430px}
  .carta>img{object-position:50% 32%}
- .base{padding:24px 16px 80px}
- .base h1{font-size:clamp(2rem,9vw,3.4rem)}
- .tons{margin-top:4px}
+ .selo{width:62px;height:62px;right:8px;top:8px}
+ .base{padding:36px 8px 10px}
+ .nome{font-size:9px;letter-spacing:.1em;margin-bottom:6px}
+ .base h1{font-size:clamp(1.9rem,8.5vw,2.9rem)}
+ .tons{gap:2px;margin-top:4px}
+ .tons button{flex:1 1 0;max-width:48px;height:44px}
+ .tons button i{width:22px;height:22px}
+ .lado{align-self:start;text-align:left;padding:34px 12px 20px 18px;text-shadow:0 1px 12px #120d0b}
+ .lado p{font-size:clamp(1.05rem,2.6vw,1.6rem);line-height:1.45;color:#e6d9cc;margin-bottom:16px}
+ .lado .acoes{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+ .lado .btn{padding:0 12px;font-size:clamp(13px,3.6vw,15px);white-space:nowrap}
+ section:has(>.tom){padding:44px 14px}
+ .tom{grid-template-columns:42% minmax(0,1fr);gap:14px;align-items:center}
+ .tom figure{border-radius:120px 120px 14px 14px}
+ .tom .rev.on{border-radius:120px 120px 14px 14px}
+ .tom .mono{font-size:11px}
+ .tom h2{font-size:clamp(2rem,9vw,3.4rem);margin-bottom:14px}
+ .tom h2 em{display:block}
+ #tons{margin-bottom:14px}
+ #tons button{padding:0 10px;font-size:clamp(13px,1.9vw,15px)}
+ #tons .bola{width:11px;height:11px;margin-right:6px}
+ .tom h3{font-size:2.1rem;margin-bottom:4px}
+ #tomtxt{font-size:14px;line-height:1.5;min-height:4.5em}
+ .tom .btn{margin-top:14px;padding:0 18px;font-size:14px}
 }
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{transition:none!important;animation:none!important}
