@@ -98,12 +98,13 @@ section.hero{padding:0 0 40px}
 .gal span:after{content:"↗";flex:none}
 /* serviços */
 .serv{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-.serv article{display:grid;grid-template-columns:38% minmax(0,1fr);border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#120d0bcc}
+/* cards de serviço em branco escurecido, com texto escuro para leitura */
+.serv article{display:grid;grid-template-columns:38% minmax(0,1fr);border:1px solid rgba(246,239,232,.35);border-radius:18px;overflow:hidden;background:#e7ddd0f5;color:#231712;text-shadow:none;box-shadow:0 14px 32px rgba(0,0,0,.35)}
 .serv img{height:0;min-height:100%}
 .serv div{padding:18px 16px}
 .serv h3{font-size:1.8rem;margin-bottom:6px}
-.serv p{color:var(--mid);font-size:14px;margin-bottom:8px}
-.serv a{display:inline-flex;align-items:center;min-height:48px;color:var(--k2);font-weight:600;font-size:14px}
+.serv p{color:#6d5a4f;font-size:14px;margin-bottom:8px}
+.serv a{display:inline-flex;align-items:center;min-height:48px;color:#a8481f;font-weight:600;font-size:14px}
 #trabalhos,#servicos,#agenda{text-shadow:0 1px 12px #120d0b}
 /* sobre: mini cacho 3D e dupla de fotos */
 .sobre{display:grid;grid-template-columns:minmax(0,1fr);gap:30px}
